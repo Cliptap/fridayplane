@@ -1,0 +1,76 @@
+{
+  "uid": "skyconnect-overview",
+  "title": "SkyConnect Airlines Overview",
+  "tags": ["skyconnect", "hito3"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "GET /flights p95 latency",
+      "datasource": "Prometheus",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(skyconnect_http_request_duration_seconds_bucket{path=\"/flights\"}[5m])) by (le))",
+          "legendFormat": "p95"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "GET /flights RPS",
+      "datasource": "Prometheus",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "targets": [
+        {
+          "expr": "sum(rate(skyconnect_http_requests_total{path=\"/flights\"}[5m]))",
+          "legendFormat": "requests/sec"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Cache hit ratio",
+      "datasource": "Prometheus",
+      "gridPos": {"h": 8, "w": 8, "x": 0, "y": 8},
+      "targets": [
+        {
+          "expr": "100 * sum(rate(skyconnect_flights_cache_hits_total[5m])) / clamp_min(sum(rate(skyconnect_flights_cache_hits_total[5m])) + sum(rate(skyconnect_flights_cache_misses_total[5m])), 1)",
+          "legendFormat": "hit ratio"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Backend CPU",
+      "datasource": "Prometheus",
+      "gridPos": {"h": 8, "w": 8, "x": 8, "y": 8},
+      "targets": [
+        {
+          "expr": "100 * sum(rate(container_cpu_usage_seconds_total{container_label_com_docker_compose_service=\"backend\"}[5m]))",
+          "legendFormat": "backend"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Backend memory",
+      "datasource": "Prometheus",
+      "gridPos": {"h": 8, "w": 8, "x": 16, "y": 8},
+      "targets": [
+        {
+          "expr": "container_memory_working_set_bytes{container_label_com_docker_compose_service=\"backend\"}",
+          "legendFormat": "backend"
+        }
+      ]
+    }
+  ]
+}
